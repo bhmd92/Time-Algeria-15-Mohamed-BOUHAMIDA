@@ -324,7 +324,7 @@
     <div class="section-panel active" id="panel-home">
         <!-- العداد اللحظي للماضي -->
         <div class="past-counter-box">
-            <div class="past-number" id="exactPastYears">0.000</div>
+            <div class="past-number" id="exactPastYears">0.00</div>
             <div class="past-label">سنة في الماضي (تحديث لحظي)</div>
         </div>
 
@@ -442,12 +442,24 @@
         }
     }
 
+    // دالة لإظهار رقمين عشريين بعد الفاصلة دون تقريب (اقتطاع)
+    function truncateTo2(num) {
+        const sign = num < 0 ? '-' : '';
+        const absNum = Math.abs(num);
+        const truncated = Math.trunc(absNum * 100) / 100;
+        const parts = truncated.toFixed(2).split('.');
+        parts[0] = Number(parts[0]).toLocaleString('en-US');
+        return sign + parts.join('.');
+    }
+
     // دالة لإظهار 3 أرقام عشرية بعد الفاصلة دون تقريب (اقتطاع)
     function truncateTo3(num) {
-        const truncated = Math.trunc(num * 1000) / 1000;
+        const sign = num < 0 ? '-' : '';
+        const absNum = Math.abs(num);
+        const truncated = Math.trunc(absNum * 1000) / 1000;
         const parts = truncated.toFixed(3).split('.');
         parts[0] = Number(parts[0]).toLocaleString('en-US');
-        return parts.join('.');
+        return sign + parts.join('.');
     }
 
     // دالة للحصول على تاريخ اليوم بصيغة YYYY-MM-DD حسب التوقيت المحلي
@@ -542,7 +554,7 @@
         const pastYears = diffDays * 1000;
         const millionYears = pastYears / 1000000;
 
-        document.getElementById('exactPastYears').textContent = truncateTo3(pastYears);
+        document.getElementById('exactPastYears').textContent = truncateTo2(pastYears);
         document.getElementById('millionPastYears').textContent = truncateTo3(millionYears) + ' مليون سنة في الماضي';
 
         // 2. تحديث عقارب الساعة التناظرية
