@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ساعة الباحث محمد بوحميدة</title>
+    <style>
+        :root {
+            --bg-color: #0b1120;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --gold: #fbbf24;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 750px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        /* تبويبات الأعلى */
+        .top-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+            background: #0f172a;
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+        }
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.25s;
+            font-size: 1.05rem;
+            font-weight: bold;
+        }
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(56, 189, 248, 0.12);
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+        h1 {
+            color: var(--gold);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .section-panel {
+            display: none;
+        }
+        .section-panel.active {
+            display: block;
+        }
+        /* العداد الرئيسي للسنوات في الماضي */
+        .past-counter-box {
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            border: 2px solid var(--gold);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .past-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--gold);
+            font-family: monospace;
+            direction: ltr;
+        }
+        .past-label {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin-top: 5px;
+        }
+        /* صف الساعتين التناظرية والالكترونية جنباً إلى جنب */
+        .clocks-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        /* الساعة التناظرية */
+        .analog-clock {
+            width: 210px;
+            height: 210px;
+            border: 6px solid var(--accent);
+            border-radius: 50%;
+            position: relative;
+            background: #0f172a;
+            box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.2);
+            flex-shrink: 0;
+        }
+        .clock-center {
+            width: 12px;
+            height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 4px;
+        }
+        .hour-hand { width: 6px; height: 52px; background: var(--text-main); }
+        .min-hand { width: 4px; height: 76px; background: var(--accent); }
+        .sec-hand { width: 2px; height: 90px; background: #ef4444; }
+        .numeral-label {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: var(--text-muted);
+            padding: 8px;
+            font-size: 0.9rem;
+            transition: opacity 0.2s ease;
+        }
+        /* الساعة الإلكترونية بجنب الساعة التناظرية */
+        .electronic-clock-box {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 22px 26px;
+            min-width: 230px;
+            box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .electronic-clock-label {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .electronic-clock-time {
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+        .electronic-clock-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        /* التقاويم الثلاثة */
+        .calendars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .cal-card {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+        .cal-title {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+        .cal-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        /* أزرار التحكم */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        button:hover { background: var(--accent); color: #0f172a; }
+        /* محول الزمن التفاعلي */
+        .converter-section {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: right;
+            border: 1px solid #334155;
+            margin-bottom: 10px;
+        }
+        .converter-section h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #1e293b;
+            color: white;
+            font-size: 1rem;
+        }
+        .result-text {
+            margin-top: 8px;
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+        .result-green {
+            color: #22c55e;
+        }
+        .result-red {
+            color: #ef4444;
+        }
+        /* أزرار التنقل السفلي (السابق / التالي) */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 1px solid #334155;
+        }
+        .nav-arrow-btn {
+            background: #0f172a;
+            color: var(--gold);
+            border: 1px solid #475569;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-arrow-btn:hover:not(:disabled) {
+            background: var(--gold);
+            color: #0f172a;
+            border-color: var(--gold);
+        }
+        .nav-arrow-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- التبويبات العلوية -->
+    <div class="top-tabs">
+        <button class="tab-btn active" id="tab-home" onclick="switchSection('home')">الصفحة الرئيسية</button>
+        <button class="tab-btn" id="tab-converter" onclick="switchSection('converter')">المحول الزمني</button>
+    </div>
+
+    <h1>ساعة التقاويم الثلاثة</h1>
+    <p class="subtitle">
+        مستوحاة من فكرة الباحث محمد بوحميدة • عين الصفراء ولاية النعامة، الجزائر<br>
+        القاعدة الحسابية: كل يوم يمرّ انطلاقاً من <strong>10 ماي 2010</strong> يُعادل 1000 عام في الماضي.
+    </p>
+
+    <!-- القسم الأول: الصفحة الرئيسية -->
+    <div class="section-panel active" id="panel-home">
+        <!-- العداد اللحظي للماضي -->
+        <div class="past-counter-box">
+            <div class="past-number" id="exactPastYears">0.000</div>
+            <div class="past-label">سنة في الماضي (تحديث لحظي)</div>
+        </div>
+
+        <!-- الساعة التناظرية والساعة الإلكترونية جنباً إلى جنب -->
+        <div class="clocks-row">
+            <div class="analog-clock" id="analogClock">
+                <div class="clock-center"></div>
+                <div class="hand hour-hand" id="hourHand"></div>
+                <div class="hand min-hand" id="minHand"></div>
+                <div class="hand sec-hand" id="secHand"></div>
+            </div>
+
+            <div class="electronic-clock-box">
+                <div class="electronic-clock-label">الساعة الإلكترونية</div>
+                <div class="electronic-clock-time" id="electronicClock" dir="ltr">--:--:--</div>
+                <div class="electronic-clock-sub" id="clockModeLabel">نظام 12 ساعة</div>
+            </div>
+        </div>
+
+        <!-- التقاويم الثلاثة -->
+        <div class="calendars-grid">
+            <div class="cal-card">
+                <div class="cal-title">التقويم الميلادي</div>
+                <div class="cal-value" id="gregorianDate">--</div>
+            </div>
+            <div class="cal-card" id="hijriCard">
+                <div class="cal-title">التقويم الهجري</div>
+                <div class="cal-value" id="hijriDate">--</div>
+            </div>
+            <div class="cal-card">
+                <div class="cal-title">تقويم السفر إلى الماضي</div>
+                <div class="cal-value" id="millionPastYears">-- مليون سنة</div>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="controls">
+            <button onclick="toggleFormat()">تبديل نظام 12 / 24 ساعة</button>
+            <button onclick="toggleHijri()">إظهار / إخفاء الهجري</button>
+        </div>
+    </div>
+
+    <!-- القسم الثاني: المحول الزمني -->
+    <div class="section-panel" id="panel-converter">
+        <div class="converter-section">
+            <h3>محول زمن الماضي التفاعلي</h3>
+            
+            <div class="input-group">
+                <label>1. تحويل التاريخ إلى ملايين السنين (ابتداءً من 10 ماي 2010):</label>
+                <input type="date" id="dateInput" min="2010-05-10" onchange="convertDateToPast()">
+                <div class="result-text result-green" id="dateToPastResult">اختر تاريخاً</div>
+            </div>
+
+            <div class="input-group">
+                <label>2. تحويل ملايين السنين إلى تاريخ (حيث 0.001 مليون سنة = 1 يوم):</label>
+                <input type="text" inputmode="decimal" id="millionInput" value="7" placeholder="مثال: 7" oninput="handleMillionInput()">
+                <div class="result-text result-red" id="pastToDateResult">التاريخ الموافق لـ 7 مليون سنة في الماضي هو: --</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- أزرار التنقل في الأسفل (السابق / التالي) -->
+    <div class="bottom-nav">
+        <button class="nav-arrow-btn" id="prevBtn" onclick="goPrev()">→ السابق</button>
+        <button class="nav-arrow-btn" id="nextBtn" onclick="goNext()">التالي ←</button>
+    </div>
+</div>
+
+<script>
+    // نقطة البداية: 10 ماي 2010
+    const START_DATE = new Date('2010-05-10T00:00:00Z');
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+    let is24Hour = false;
+    let showHijri = true;
+    let lastTodayStr = '';
+    let useRomanNumerals = true;
+    let currentSection = 'home';
+
+    function switchSection(sectionName) {
+        currentSection = sectionName;
+
+        const homeTab = document.getElementById('tab-home');
+        const convTab = document.getElementById('tab-converter');
+        const homePanel = document.getElementById('panel-home');
+        const convPanel = document.getElementById('panel-converter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        if (sectionName === 'home') {
+            homeTab.classList.add('active');
+            convTab.classList.remove('active');
+            homePanel.classList.add('active');
+            convPanel.classList.remove('active');
+            prevBtn.disabled = true;
+            nextBtn.disabled = false;
+        } else {
+            convTab.classList.add('active');
+            homeTab.classList.remove('active');
+            convPanel.classList.add('active');
+            homePanel.classList.remove('active');
+            prevBtn.disabled = false;
+            nextBtn.disabled = true;
+        }
+    }
+
+    function goPrev() {
+        if (currentSection === 'converter') {
+            switchSection('home');
+        }
+    }
+
+    function goNext() {
+        if (currentSection === 'home') {
+            switchSection('converter');
+        }
+    }
+
+    // دالة لإظهار 3 أرقام عشرية بعد الفاصلة دون تقريب (اقتطاع)
+    function truncateTo3(num) {
+        const truncated = Math.trunc(num * 1000) / 1000;
+        const parts = truncated.toFixed(3).split('.');
+        parts[0] = Number(parts[0]).toLocaleString('en-US');
+        return parts.join('.');
+    }
+
+    // دالة للحصول على تاريخ اليوم بصيغة YYYY-MM-DD حسب التوقيت المحلي
+    function getLocalDateString(dateObj) {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    // دالة لحساب وضبط التاريخ الهجري ليوافق الرؤية الشرعية (27 جمادى الآخرة 1448هـ ليوم 7 ديسمبر 2026)
+    function formatAdjustedHijri(dateObj) {
+        const hijriMonthNames = [
+            'محرم', 'صفر', 'ربيع الأول', 'ربيع الثاني',
+            'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان',
+            'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'
+        ];
+
+        const localMid = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        const refMid = Date.UTC(2026, 11, 7);
+        const deltaDays = Math.round((localMid - refMid) / MS_PER_DAY);
+
+        const baseHijriTotalDays = (1448 - 1) * 354.36667 + (5 * 29.53059) + 27;
+        const targetTotalDays = baseHijriTotalDays + deltaDays;
+
+        const year = Math.floor(targetTotalDays / 354.36667) + 1;
+        const remYearDays = targetTotalDays - ((year - 1) * 354.36667);
+        let monthIndex = Math.floor(remYearDays / 29.53059);
+        if (monthIndex < 0) monthIndex = 0;
+        if (monthIndex > 11) monthIndex = 11;
+
+        let day = Math.round(remYearDays - (monthIndex * 29.53059));
+        if (day < 1) day = 1;
+        if (day > 30) day = 30;
+
+        if (deltaDays === 0) {
+            return '27 جمادى الآخرة 1448 هـ';
+        }
+
+        return `${day} ${hijriMonthNames[monthIndex]} ${year} هـ`;
+    }
+
+    // رسم الأرقام على الساعة (رومانية أو غربية)
+    const romanNumerals = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    const westernNumerals = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
+    const clockEl = document.getElementById('analogClock');
+    const numeralSpans = [];
+
+    for (let index = 0; index < 12; index++) {
+        const div = document.createElement('div');
+        div.className = 'numeral-label';
+        div.style.transform = `rotate(${index * 30}deg)`;
+        const span = document.createElement('span');
+        span.style.display = 'inline-block';
+        span.style.transform = `rotate(-${index * 30}deg)`;
+        span.textContent = romanNumerals[index];
+        div.appendChild(span);
+        clockEl.appendChild(div);
+        numeralSpans.push(span);
+    }
+
+    function renderClockNumerals() {
+        const activeSet = useRomanNumerals ? romanNumerals : westernNumerals;
+        numeralSpans.forEach((span, idx) => {
+            span.textContent = activeSet[idx];
+        });
+    }
+
+    // التناوب بين الأرقام الرومانية والغربية كل 5 ثواني
+    setInterval(() => {
+        useRomanNumerals = !useRomanNumerals;
+        renderClockNumerals();
+    }, 5000);
+
+    function updateClock() {
+        const now = new Date();
+
+        // تحديث تاريخ اليوم تلقائياً في المحول الأول إذا تغير اليوم
+        const currentTodayStr = getLocalDateString(now);
+        if (currentTodayStr !== lastTodayStr) {
+            const dateInputEl = document.getElementById('dateInput');
+            if (!lastTodayStr || dateInputEl.value === lastTodayStr) {
+                dateInputEl.value = currentTodayStr;
+                convertDateToPast();
+            }
+            lastTodayStr = currentTodayStr;
+        }
+
+        // 1. حساب سنوات الماضي (كل يوم = 1000 سنة) دون تقريب
+        const diffMs = now - START_DATE;
+        const diffDays = diffMs / MS_PER_DAY;
+        const pastYears = diffDays * 1000;
+        const millionYears = pastYears / 1000000;
+
+        document.getElementById('exactPastYears').textContent = truncateTo3(pastYears);
+        document.getElementById('millionPastYears').textContent = truncateTo3(millionYears) + ' مليون سنة في الماضي';
+
+        // 2. تحديث عقارب الساعة التناظرية
+        const sec = now.getSeconds();
+        const min = now.getMinutes();
+        const hr = now.getHours();
+
+        const secDeg = sec * 6;
+        const minDeg = min * 6 + sec * 0.1;
+        const hrDeg = (hr % 12) * 30 + min * 0.5;
+
+        document.getElementById('secHand').style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+        document.getElementById('minHand').style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+        document.getElementById('hourHand').style.transform = `translateX(-50%) rotate(${hrDeg}deg)`;
+
+        // 3. الساعة الإلكترونية (نظام 12 أو 24 ساعة)
+        let displayHr = hr;
+        let period = '';
+        if (!is24Hour) {
+            period = hr >= 12 ? ' PM' : ' AM';
+            displayHr = hr % 12;
+            displayHr = displayHr ? displayHr : 12;
+        }
+        const strHr = String(displayHr).padStart(2, '0');
+        const strMin = String(min).padStart(2, '0');
+        const strSec = String(sec).padStart(2, '0');
+        document.getElementById('electronicClock').textContent = `${strHr}:${strMin}:${strSec}${period}`;
+        document.getElementById('clockModeLabel').textContent = is24Hour ? 'نظام 24 ساعة' : 'نظام 12 ساعة';
+
+        // 4. التقويم الميلادي
+        const gregorianOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('gregorianDate').textContent = now.toLocaleDateString('ar-DZ', gregorianOptions);
+
+        // 5. التقويم الهجري المصحح
+        document.getElementById('hijriDate').textContent = formatAdjustedHijri(now);
+    }
+
+    // زر تبديل نظام 12 / 24 ساعة
+    function toggleFormat() {
+        is24Hour = !is24Hour;
+        updateClock();
+    }
+
+    // زر إظهار / إخفاء التقويم الهجري
+    function toggleHijri() {
+        showHijri = !showHijri;
+        const hijriCard = document.getElementById('hijriCard');
+        hijriCard.style.display = showHijri ? 'block' : 'none';
+    }
+
+    // 1. تحويل التاريخ إلى ملايين السنين (يمنع أي تاريخ قبل 10 ماي 2010)
+    function convertDateToPast() {
+        const inputEl = document.getElementById('dateInput');
+        const dateVal = inputEl.value;
+        const resultEl = document.getElementById('dateToPastResult');
+        
+        if (!dateVal) {
+            resultEl.textContent = 'اختر تاريخاً يبدأ من 10 ماي 2010 أو بعده';
+            return;
+        }
+
+        const selectedDate = new Date(dateVal + 'T00:00:00Z');
+        const diffDays = (selectedDate - START_DATE) / MS_PER_DAY;
+
+        if (diffDays < 0) {
+            inputEl.value = '2010-05-10';
+            resultEl.textContent = 'غير مسموح بتحويل أي تاريخ قبل 10 ماي 2010. تم ضبط التاريخ على 10 ماي 2010 (0.000 مليون سنة).';
+            return;
+        }
+
+        const pastYears = diffDays * 1000;
+        const millionYears = pastYears / 1000000;
+
+        const formattedSelectedDate = selectedDate.toLocaleDateString('ar-DZ', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            timeZone: 'UTC'
+        });
+
+        resultEl.textContent = `${truncateTo3(millionYears)} مليون سنة في الماضي هو ما يقابل يوم ${formattedSelectedDate}`;
+    }
+
+    // ضبط حقل المحول العكسي ليقبل نقطة عشرية فقط وبحد أقصى 3 أرقام عشرية
+    function handleMillionInput() {
+        const inputEl = document.getElementById('millionInput');
+        let cleaned = inputEl.value.replace(/[،,]/g, '.').replace(/[^0-9.]/g, '');
+
+        const firstDotIndex = cleaned.indexOf('.');
+        if (firstDotIndex !== -1) {
+            const intPart = cleaned.slice(0, firstDotIndex);
+            const decPart = cleaned.slice(firstDotIndex + 1).replace(/\./g, '').slice(0, 3);
+            cleaned = `${intPart}.${decPart}`;
+        }
+
+        if (inputEl.value !== cleaned) {
+            inputEl.value = cleaned;
+        }
+
+        convertPastToDate();
+    }
+
+    // 2. تحويل ملايين السنين إلى تاريخ ميلادي
+    function convertPastToDate() {
+        const rawVal = document.getElementById('millionInput').value.trim();
+        const millionVal = parseFloat(rawVal);
+        const resultEl = document.getElementById('pastToDateResult');
+
+        if (!rawVal || rawVal === '.' || isNaN(millionVal) || millionVal < 0) {
+            resultEl.textContent = 'التاريخ الموافق لـ -- مليون سنة في الماضي هو: --';
+            return;
+        }
+
+        const daysToAdd = millionVal * 1000;
+        const targetTimeMs = START_DATE.getTime() + (daysToAdd * MS_PER_DAY);
+        const targetDate = new Date(targetTimeMs);
+
+        const weekday = targetDate.toLocaleDateString('ar-DZ', { weekday: 'long', timeZone: 'UTC' });
+        const day = targetDate.getUTCDate();
+        const month = targetDate.toLocaleDateString('ar-DZ', { month: 'long', timeZone: 'UTC' });
+        const year = targetDate.getUTCFullYear();
+
+        const formattedDate = `${weekday}، ${day} ${month} ${year}`;
+        resultEl.textContent = `التاريخ الموافق لـ ${rawVal} مليون سنة في الماضي هو: ${formattedDate}`;
+    }
+
+    // تهيئة حالة التنقل والمحول العكسي والساعة
+    switchSection('home');
+    convertPastToDate();
+    updateClock();
+    setInterval(updateClock, 100);
+</script>
+
+</body>
+</html>
