@@ -394,8 +394,10 @@
 </div>
 
 <script>
-    // نقطة البداية: 10 ماي 2010
-    const START_DATE = new Date('2010-05-10T00:00:00Z');
+    // نقطة البداية: 10 ماي 2010 بالتوقيت المحلي (لتجنب فرق الساعة الواحدة مع UTC)
+    const START_DATE_LOCAL = new Date(2010, 4, 10, 0, 0, 0);
+    // مرجع UTC للمحولات التاريخية الثابتة (يوم كامل دون كسور ساعات)
+    const START_DATE_UTC = new Date('2010-05-10T00:00:00Z');
     const MS_PER_DAY = 1000 * 60 * 60 * 24;
     let is24Hour = false;
     let showHijri = true;
@@ -548,8 +550,8 @@
             lastTodayStr = currentTodayStr;
         }
 
-        // 1. حساب سنوات الماضي (كل يوم = 1000 سنة) دون تقريب
-        const diffMs = now - START_DATE;
+        // 1. حساب سنوات الماضي (كل يوم = 1000 سنة) دون تقريب وبالتوقيت المحلي الدقيق
+        const diffMs = now - START_DATE_LOCAL;
         const diffDays = diffMs / MS_PER_DAY;
         const pastYears = diffDays * 1000;
         const millionYears = pastYears / 1000000;
@@ -617,7 +619,7 @@
         }
 
         const selectedDate = new Date(dateVal + 'T00:00:00Z');
-        const diffDays = (selectedDate - START_DATE) / MS_PER_DAY;
+        const diffDays = (selectedDate - START_DATE_UTC) / MS_PER_DAY;
 
         if (diffDays < 0) {
             inputEl.value = '2010-05-10';
@@ -670,7 +672,7 @@
         }
 
         const daysToAdd = millionVal * 1000;
-        const targetTimeMs = START_DATE.getTime() + (daysToAdd * MS_PER_DAY);
+        const targetTimeMs = START_DATE_UTC.getTime() + (daysToAdd * MS_PER_DAY);
         const targetDate = new Date(targetTimeMs);
 
         const weekday = targetDate.toLocaleDateString('ar-DZ', { weekday: 'long', timeZone: 'UTC' });
